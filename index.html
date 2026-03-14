@@ -1,0 +1,846 @@
+<!doctype html>
+<html lang="en" class="h-full">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Disha 2026</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js"></script>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="/_sdk/data_sdk.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Rajdhani:wght@300;400;500;600;700&family=Sedgwick+Ave+Display&display=swap" rel="stylesheet">
+  <style>
+  :root {
+    --bg-dark: #0a0e27;
+    --bg-card: #111640;
+    --neon-pink: #ff2d95;
+    --text-light: #e0e6ff;
+    --accent-blue: #4a5fff;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+
+  .neon-glow {
+    text-shadow: 0 0 10px var(--neon-pink), 0 0 40px var(--neon-pink), 0 0 80px rgba(255,45,149,0.3);
+  }
+  .neon-border {
+    box-shadow: 0 0 15px rgba(255,45,149,0.3), inset 0 0 15px rgba(255,45,149,0.05);
+    border: 1px solid rgba(255,45,149,0.4);
+  }
+  .neon-btn {
+    box-shadow: 0 0 20px rgba(255,45,149,0.4), 0 0 60px rgba(255,45,149,0.15);
+    transition: all 0.3s ease;
+  }
+  .neon-btn:hover {
+    box-shadow: 0 0 30px rgba(255,45,149,0.6), 0 0 80px rgba(255,45,149,0.3);
+    transform: translateY(-2px);
+  }
+  .neon-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none;
+    box-shadow: none;
+  }
+
+  .category-chip {
+    transition: all 0.2s ease;
+    cursor: pointer;
+  }
+  .category-chip:hover {
+    background: rgba(255,45,149,0.15);
+  }
+  .category-chip.active {
+    background: rgba(255,45,149,0.25);
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 10px rgba(255,45,149,0.3);
+  }
+
+  .event-tag {
+    transition: all 0.2s ease;
+    cursor: pointer;
+    user-select: none;
+  }
+  .event-tag:hover {
+    background: rgba(255,45,149,0.2);
+  }
+  .event-tag.selected {
+    background: var(--neon-pink);
+    color: #fff;
+    border-color: var(--neon-pink);
+  }
+
+  
+  .event-tag-info {
+    transition: all 0.2s ease;
+    cursor: pointer;
+    user-select: none;
+    border: 1px solid rgba(255,45,149,0.2);
+    color: var(--text-light);
+  }
+  .event-tag-info:hover {
+    background: rgba(255,45,149,0.18);
+    border-color: rgba(255,45,149,0.55);
+    box-shadow: 0 0 8px rgba(255,45,149,0.2);
+  }
+
+  .field-input {
+    background: rgba(17,22,64,0.8);
+    border: 1px solid rgba(255,45,149,0.25);
+    color: var(--text-light);
+    transition: border-color 0.3s, box-shadow 0.3s;
+  }
+  .field-input:focus {
+    border-color: var(--neon-pink);
+    box-shadow: 0 0 10px rgba(255,45,149,0.2);
+    outline: none;
+  }
+  .field-input::placeholder { color: rgba(224,230,255,0.35); }
+
+  select.field-input option {
+    background: #111640;
+    color: #e0e6ff;
+  }
+
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .animate-in {
+    animation: fadeInUp 0.6s ease forwards;
+    opacity: 0;
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(100px);
+    z-index: 1000;
+    transition: transform 0.4s ease, opacity 0.4s ease;
+    opacity: 0;
+  }
+  .toast.show {
+    transform: translateX(-50%) translateY(0);
+    opacity: 1;
+  }
+
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255,45,149,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,45,149,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  .scroll-area::-webkit-scrollbar { width: 6px; }
+  .scroll-area::-webkit-scrollbar-track { background: transparent; }
+  .scroll-area::-webkit-scrollbar-thumb { background: rgba(255,45,149,0.3); border-radius: 3px; }
+
+  /* ─── Event Description Popup ─── */
+  .event-popup-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(10,14,39,0.7);
+    z-index: 998;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+    pointer-events: none;
+  }
+  .event-popup-overlay.show {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .event-popup {
+    position: fixed;
+    bottom: -100%;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(480px, 92vw);
+    z-index: 999;
+    border-radius: 20px 20px 16px 16px;
+    background: var(--bg-card);
+    border: 1px solid rgba(255,45,149,0.45);
+    box-shadow: 0 0 40px rgba(255,45,149,0.25), 0 0 80px rgba(255,45,149,0.1);
+    padding: 24px 24px 28px;
+    transition: bottom 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .event-popup.show {
+    bottom: 32px;
+  }
+  .popup-pill {
+    width: 36px; height: 4px;
+    background: rgba(255,45,149,0.35);
+    border-radius: 2px;
+    margin: 0 auto 16px;
+  }
+  .popup-category-badge {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: rgba(255,45,149,0.12);
+    border: 1px solid rgba(255,45,149,0.3);
+    color: rgba(255,45,149,0.85);
+    margin-bottom: 10px;
+  }
+  .popup-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--neon-pink);
+    margin-bottom: 10px;
+    text-shadow: 0 0 12px rgba(255,45,149,0.35);
+  }
+  .popup-desc {
+    font-size: 0.9rem;
+    color: rgba(224,230,255,0.78);
+    line-height: 1.65;
+    margin-bottom: 14px;
+  }
+  .popup-meta {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .popup-meta-item {
+    font-size: 11px;
+    color: rgba(224,230,255,0.5);
+  }
+  .popup-meta-item strong {
+    display: block;
+    font-size: 12px;
+    color: rgba(224,230,255,0.85);
+    font-weight: 600;
+    margin-bottom: 1px;
+  }
+  .popup-close-btn {
+    width: 100%;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,45,149,0.3);
+    background: rgba(255,45,149,0.08);
+    color: rgba(255,45,149,0.85);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .popup-close-btn:hover {
+    background: rgba(255,45,149,0.18);
+    border-color: var(--neon-pink);
+  }
+  </style>
+  <style>body { box-sizing: border-box; }</style>
+ </head>
+ <body class="h-full" style="background: var(--bg-dark); font-family: 'Rajdhani', sans-serif;">
+  <div id="app" class="h-full overflow-auto scroll-area grid-bg">
+   <!-- Header -->
+   <header class="text-center py-10 px-4 animate-in" style="animation-delay: 0.1s;">
+    <div class="inline-block mb-4">
+     <div style="width:70px;height:70px;margin:0 auto;" class="rounded-full flex items-center justify-center">
+      <img src="disha_logo.png" width="70" height="70" style="border-radius:50%; object-fit:cover;">
+     </div>
+    </div>
+    <h1 id="festTitle" style="margin:0; line-height:1;"><span class="font-extrabold tracking-[-0.05em] text-7xl md:text-9xl relative top-2" style="font-family:'Sedgwick Ave Display', cursive; color:#DE005F; text-shadow: 0 0 25px rgba(222,0,95,0.4);">DISHA</span></h1>
+    <p id="festSubtitle" style="color: var(--text-light); font-size:1.15rem; letter-spacing: 6px; text-transform:uppercase; margin-top:6px; opacity:0.7;">Freshers Fest 2026</p>
+   </header>
+
+   <!-- Tabs -->
+   <nav class="flex justify-center gap-2 px-4 mb-8 animate-in" style="animation-delay:0.2s;" aria-label="Main navigation">
+    <button id="tabRegister" onclick="switchTab('register')" class="px-6 py-2 rounded-full text-sm font-semibold tracking-wider" style="font-family:'Orbitron',sans-serif; border:1px solid var(--neon-pink); color:var(--neon-pink); background:rgba(255,45,149,0.15); transition:all 0.3s;">Register</button>
+    <button id="tabEvents" onclick="switchTab('events')" class="px-6 py-2 rounded-full text-sm font-semibold tracking-wider" style="font-family:'Orbitron',sans-serif; border:1px solid rgba(255,45,149,0.3); color:rgba(255,45,149,0.5); background:transparent; transition:all 0.3s;">Events</button>
+   </nav>
+
+   <main>
+    <!-- REGISTER TAB -->
+    <section id="registerSection" class="max-w-xl mx-auto px-4 pb-12 animate-in" style="animation-delay:0.3s;">
+     <form id="regForm" onsubmit="handleSubmit(event)" novalidate>
+      <div class="mb-4">
+       <label for="sName" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Name of Student *</label>
+       <input id="sName" type="text" required class="field-input w-full rounded-lg px-4 py-3 text-base" placeholder="Enter your full name">
+      </div>
+      <div class="grid grid-cols-2 gap-4 mb-4">
+       <div>
+        <label for="sYear" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Year *</label>
+        <select id="sYear" required class="field-input w-full rounded-lg px-4 py-3 text-base">
+         <option value="">Select Year</option>
+         <option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option><option>5th Year</option>
+        </select>
+       </div>
+       <div>
+        <label for="sSemester" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Semester *</label>
+        <select id="sSemester" required class="field-input w-full rounded-lg px-4 py-3 text-base">
+         <option value="">Select</option>
+         <option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option>
+        </select>
+       </div>
+      </div>
+      <div class="mb-4">
+       <label for="sDept" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Department *</label>
+       <input id="sDept" type="text" required class="field-input w-full rounded-lg px-4 py-3 text-base" placeholder="e.g. Computer Science">
+      </div>
+      <div class="mb-4">
+       <label class="block mb-2 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Participating Events *</label>
+       <div id="categoryFilters" class="flex flex-wrap gap-2 mb-3"></div>
+       <div id="eventGrid" class="neon-border rounded-xl p-4 max-h-64 overflow-auto scroll-area" style="background:rgba(17,22,64,0.5);"></div>
+       <p id="selectedCount" class="mt-2 text-xs" style="color:rgba(224,230,255,0.5);">0 events selected</p>
+      </div>
+      <div class="grid grid-cols-2 gap-4 mb-4">
+       <div>
+        <label for="sMobile" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Mobile No *</label>
+        <input id="sMobile" type="tel" required class="field-input w-full rounded-lg px-4 py-3 text-base" placeholder="10-digit number">
+       </div>
+       <div>
+        <label for="sWhatsapp" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">WhatsApp No *</label>
+        <input id="sWhatsapp" type="tel" required class="field-input w-full rounded-lg px-4 py-3 text-base" placeholder="10-digit number">
+       </div>
+      </div>
+      <div class="mb-6">
+       <label for="sEmail" class="block mb-1 text-sm font-semibold tracking-wider" style="color:var(--neon-pink);">Email *</label>
+       <input id="sEmail" type="email" required class="field-input w-full rounded-lg px-4 py-3 text-base" placeholder="your@email.com">
+      </div>
+      <p id="formError" class="text-sm mb-3 hidden" style="color:#ff6b6b;"></p>
+      <button id="submitBtn" type="submit" class="neon-btn w-full py-4 rounded-xl font-bold text-lg tracking-widest" style="background:var(--neon-pink); color:#fff; font-family:'Orbitron',sans-serif; border:none;">
+       <span id="submitText">REGISTER NOW</span>
+       <span id="submitSpinner" class="hidden">⟳ Submitting...</span>
+      </button>
+     </form>
+    </section>
+
+    <!-- EVENTS TAB -->
+    <section id="eventsSection" class="max-w-3xl mx-auto px-4 pb-12 hidden">
+     <div id="eventsDisplay"></div>
+    </section>
+   </main>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast px-6 py-3 rounded-xl neon-border" style="background:var(--bg-card);">
+   <p id="toastMsg" class="text-sm font-semibold" style="color:var(--neon-pink);"></p>
+  </div>
+
+  <!-- Event Description Popup -->
+  <div id="eventPopupOverlay" class="event-popup-overlay" onclick="closeEventPopup()"></div>
+  <div id="eventPopup" class="event-popup">
+   <div class="popup-pill"></div>
+   <div id="popupCategory" class="popup-category-badge"></div>
+   <div id="popupTitle" class="popup-title"></div>
+   <div id="popupDesc" class="popup-desc"></div>
+   <div id="popupMeta" class="popup-meta"></div>
+   <div id="popupContact" style="margin-bottom:16px; padding:10px 14px; border-radius:10px; background:rgba(255,45,149,0.07); border:1px solid rgba(255,45,149,0.2);">
+     <p style="font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:rgba(255,45,149,0.6); margin:0 0 8px;">Contacts</p>
+     <div style="display:flex; flex-direction:column; gap:8px;">
+       <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+         <span id="popupContactName1" style="font-size:13px; font-weight:600; color:var(--text-light);"></span>
+         <a id="popupContactPhone1" href="#" style="font-size:13px; color:rgba(255,45,149,0.9); font-weight:600; text-decoration:none; letter-spacing:0.5px;"></a>
+       </div>
+       <div id="popupContact2Row" style="border-top:1px solid rgba(255,45,149,0.12); padding-top:8px; display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+         <span id="popupContactName2" style="font-size:13px; font-weight:600; color:var(--text-light);"></span>
+         <a id="popupContactPhone2" href="#" style="font-size:13px; color:rgba(255,45,149,0.9); font-weight:600; text-decoration:none; letter-spacing:0.5px;"></a>
+       </div>
+     </div>
+   </div>
+   <button class="popup-close-btn" onclick="closeEventPopup()">CLOSE</button>
+  </div>
+
+  <script>
+// ─── Event Data ───
+const EVENT_CATEGORIES = {
+  "Main Events": ["Face of Disha","MX-Techie","MX-Disha","Fashion Show","Street Play","Disha Idol","Just Dance","Wall Painting"],
+  "Technical": ["Ideathon","Quiz","Technical Essay","Prompt Writing","Speed Typing"],
+  "Sports": ["Football","Cricket","Volleyball","Tug of War","Badminton","Table Tennis","Chess","Carroms","Cycle Slow Race","Basketball","Arm Wrestling","Super Over (W)","Penalty Shoot (W)","Mr. Ponjikkara"],
+  "Athletics": ["100m Race (M/W)","Shot Put (M/W)","High Jump","Long Jump","400m Relay (M/W)","Brisk Walk 800m (M/W)","200m Race (M/W)","Biathlon"],
+  "Musical": ["Classical Music","Light Music","Western (Duet)","Bands Battle","Nadanpattu","Unplugged","Mappilappattu"],
+  "Dance": ["Adapt Tunes","Prepared Duo","Prepared Solo"],
+  "Theatrical": ["Street Play","Mono Act","Mimicry","Stand-up Comedy","Skit"],
+  "Art": ["Pencil Drawing","Water Colouring","Cartoon","Digital Painting","Face Painting","Doodle Art","Minimal Poster","Oil Painting","Clay Modelling","Origami","Bottle Art","Calligraphy"],
+  "E-Games": ["E-Football","BGMI","Valorant","Mini Militia","Free Fire","FIFA","COD"],
+  "Miscellaneous": ["Troll Making","Rubix Cube","Short Film","Department Magazine","Mannequin","Trailer Making","Reel Making","Business (Naptol)","Channel Surfing","Guess Who?","Treasure Hunt","Open Debate","JAM","Integration Bee","Spot Commentary","Short Story","Picture Perception","Theme-Based Photography","Movie Recreation"],
+  "Literary": ["Story Writing (ENG)","Story Writing (MAL)","Story Writing (HIN)","Versification (ENG)","Versification (MAL)","Versification (HIN)","Jingle Writing (ENG)","Jingle Writing (MAL)","Book Review","Film Review","Recitation (ENG)","Recitation (MAL)","Recitation (HIN)","Short Story (ENG)","Short Story (MAL)","Caption Writing (ENG)","Caption Writing (MAL)","Extempore (ENG)","Extempore (MAL)","Extempore (HIN)"]
+};
+
+// ─── Event Descriptions ───
+const EVENT_INFO = {
+  "Face of Disha": { desc: "The flagship personality contest of Disha Fest. Participants are judged on personality, confidence, communication, and stage presence. Open to all students.", format: "Individual", type: "Competition", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "MX-Techie": { desc: "A battle of wits for the most technically sharp student. Covers coding, electronics, general tech knowledge, and problem-solving rounds.", format: "Individual", type: "Competition", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "MX-Disha": { desc: "The face of Disha's cultural spirit — a multi-round contest blending talent, attitude, and cultural knowledge.", format: "Individual", type: "Competition", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Fashion Show": { desc: "A glamorous runway event showcasing creativity in costume, styling, and theme. Teams design their own outfits and walk the ramp.", format: "Team", type: "Cultural", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Street Play": { desc: "A powerful open-air theatrical event where groups perform socially relevant plays without elaborate sets. Judged on script, delivery, and impact.", format: "Group (8–15)", type: "Theatrical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Disha Idol": { desc: "Disha's answer to a singing competition — solo vocal performance judged on pitch, expression, and audience connect.", format: "Individual", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Just Dance": { desc: "A high-energy dance performance event open to solo or group participants. Any dance form is welcome.", format: "Solo / Group", type: "Dance", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Wall Painting": { desc: "Transform a blank wall into a masterpiece. Participants are given a theme and paint on-site. Judged on creativity and execution.", format: "Individual / Pair", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Ideathon": { desc: "A rapid-fire idea pitch competition. Present your innovative solution to a given problem statement in front of a panel of judges.", format: "Team (2–4)", type: "Technical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Quiz": { desc: "A multi-round general knowledge and technical quiz. Topics range from current affairs to science, pop culture, and campus trivia.", format: "Team (2–3)", type: "Technical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Technical Essay": { desc: "Write a well-researched essay on a given technical topic within a time limit. Judged on content, language, and originality.", format: "Individual", type: "Technical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Prompt Writing": { desc: "Craft effective prompts for AI models to achieve specific outputs. A creative and technical challenge for the AI-savvy generation.", format: "Individual", type: "Technical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Speed Typing": { desc: "Type a given passage as fast and accurately as possible. Accuracy counts — errors will cost you time.", format: "Individual", type: "Technical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Football": { desc: "Full-field team football tournament. Knockout rounds leading to a grand final. Standard FIFA rules apply.", format: "Team (11+)", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Cricket": { desc: "A hard-ball cricket tournament played in a knockout format. Team selection, batting, bowling, and fielding all matter.", format: "Team (11+)", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Volleyball": { desc: "Indoor volleyball tournament with standard rules. Teams compete in group stages followed by knockout rounds.", format: "Team (6+)", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Tug of War": { desc: "The ultimate test of collective strength. Teams pull against each other on a rope — first to cross the line wins.", format: "Team (8)", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Badminton": { desc: "Racket sport tournament played in singles and doubles. Standard BWF rules apply. Knockout format.", format: "Individual / Pairs", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Table Tennis": { desc: "Fast-paced ping-pong tournament in singles format. Players compete through group stages and finals.", format: "Individual", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Chess": { desc: "A battle of minds on the 64-square board. Swiss or knockout format with standard FIDE time controls.", format: "Individual", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Carroms": { desc: "Strike the discs into the pockets in this classic board game. Singles and doubles formats available.", format: "Individual / Pairs", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Cycle Slow Race": { desc: "Ride a bicycle as slowly as possible without stopping or touching the ground. The last one to cross the finish line wins.", format: "Individual", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Basketball": { desc: "Half-court or full-court basketball tournament. Teams play in knockout rounds with standard NBA rules.", format: "Team (5+)", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Arm Wrestling": { desc: "Test your grip strength and technique in this one-on-one challenge. Weight categories may apply.", format: "Individual", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Super Over (W)": { desc: "A women's cricket super-over challenge — high pressure, six balls, maximum excitement. Pure batting and bowling skill.", format: "Team", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Penalty Shoot (W)": { desc: "Women's football penalty shootout. Players take turns from the spot — nerves of steel required.", format: "Team", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Mr. Ponjikkara": { desc: "A fun and quirky event testing participants on local culture, street-smart knowledge, and campus life trivia.", format: "Individual", type: "Sports", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "100m Race (M/W)": { desc: "Sprint to the finish in this classic track event. Separate heats for men and women. Pure speed wins.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Shot Put (M/W)": { desc: "Throw a heavy spherical ball as far as possible. Technique and strength both matter. Separate events for men and women.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "High Jump": { desc: "Clear a horizontal bar set at increasing heights using the Fosbury Flop or any legal technique.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Long Jump": { desc: "Sprint down a runway and leap as far as possible into a sand pit. Measured from the takeoff board.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "400m Relay (M/W)": { desc: "A team relay race covering 400m with baton exchanges. Speed and handoff precision both count.", format: "Team (4)", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Brisk Walk 800m (M/W)": { desc: "Race-walk 800m at high speed — running is not allowed. Heel-to-toe technique must be maintained.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "200m Race (M/W)": { desc: "A half-lap sprint race testing speed and stamina. Separate heats for men and women.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Biathlon": { desc: "A two-discipline event combining two athletic events in succession. Endurance and versatility are key.", format: "Individual", type: "Athletics", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Classical Music": { desc: "A solo rendition of a classical composition — Carnatic or Hindustani. Judged on raga accuracy, rhythm, and expression.", format: "Individual", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Light Music": { desc: "Perform a light music piece — film songs, folk, or devotional. Personality and voice quality are key.", format: "Individual", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Western (Duet)": { desc: "A western music duet — two voices, one performance. Harmony, blend, and stage presence matter most.", format: "Duet", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Bands Battle": { desc: "Battle of the bands! Full bands perform original or cover songs. Judged on musicianship, arrangement, and energy.", format: "Band (3–8)", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Nadanpattu": { desc: "Celebrate Kerala's rich folk musical tradition with a soulful rendition of a Nadanpattu (folk song).", format: "Individual / Group", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Unplugged": { desc: "An acoustic solo or duo performance — stripped-down, raw, and real. No heavy backing tracks.", format: "Solo / Duo", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Mappilappattu": { desc: "A melodic rendition of traditional Mappila songs — a cherished Kerala Muslim folk art form.", format: "Individual", type: "Musical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Adapt Tunes": { desc: "Dance to a medley of surprise songs announced on the spot. Tests adaptability, rhythm, and creativity.", format: "Solo / Group", type: "Dance", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Prepared Duo": { desc: "A rehearsed duet dance performance in any style. Synchronization and chemistry between partners is judged.", format: "Duet", type: "Dance", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Prepared Solo": { desc: "A solo dance performance in any style — classical, folk, western, or fusion. Technique and expression are key.", format: "Individual", type: "Dance", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Mono Act": { desc: "A single performer brings a character to life — no script, no co-stars, just pure acting power.", format: "Individual", type: "Theatrical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Mimicry": { desc: "Imitate celebrities, politicians, or characters with uncanny accuracy. Voice, mannerism, and timing win the crowd.", format: "Individual", type: "Theatrical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Stand-up Comedy": { desc: "Take the mic and make the audience laugh. Original material is preferred. Timing and delivery are everything.", format: "Individual", type: "Theatrical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Skit": { desc: "A short group theatrical performance with a clear story, dialogue, and dramatic arc. Usually 5–10 minutes.", format: "Group (3–8)", type: "Theatrical", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Pencil Drawing": { desc: "Create a realistic or artistic drawing using only pencils within a set time. Theme announced on the day.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Water Colouring": { desc: "Express yourself with watercolour paints on a given theme. Judged on technique, colour, and composition.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Cartoon": { desc: "Draw an original cartoon strip or caricature. Creativity, humour, and line quality are all judged.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Digital Painting": { desc: "Create a digital artwork on a provided device using any digital painting software. Theme given on the day.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Face Painting": { desc: "Transform a partner's face into a work of art. Both artistic skill and the model's cooperation matter.", format: "Pair", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Doodle Art": { desc: "Fill a page with expressive, free-form doodles on a given theme. Creativity over perfection.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Minimal Poster": { desc: "Design a visually striking poster using minimal elements — less is more. Theme given on the spot.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Oil Painting": { desc: "A traditional painting event using oil paints on canvas. Rich textures and depth are rewarded.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Clay Modelling": { desc: "Sculpt a 3D form from clay within the time limit. Precision and creativity both count.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Origami": { desc: "Fold paper into intricate shapes and structures. Accuracy, neatness, and difficulty of the chosen design are judged.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Bottle Art": { desc: "Decorate or transform a plain bottle into an artistic object. Use any medium — paint, decoupage, carvings.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Calligraphy": { desc: "Write beautifully in any script — English, Malayalam, Hindi, or Arabic. Letterform, spacing, and ink flow are judged.", format: "Individual", type: "Art", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "E-Football": { desc: "A FIFA/eFootball video game tournament. Compete in knockout matches on standard game settings.", format: "Individual", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "BGMI": { desc: "Battlegrounds Mobile India — squad or solo battle royale tournament. Survival and kill count determine rankings.", format: "Squad / Solo", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Valorant": { desc: "Team-based tactical shooter tournament. Coordinate with your team to plant or defuse the spike.", format: "Team (5)", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Mini Militia": { desc: "The classic mobile multiplayer shooter — Doodle Army 2: Mini Militia — in a knockout tournament format.", format: "Individual / Team", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Free Fire": { desc: "Garena Free Fire battle royale tournament — fast-paced survival with a shrinking zone.", format: "Squad / Solo", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "FIFA": { desc: "The classic football video game in 1v1 or 2v2 format. Compete through group stages to the final.", format: "Individual / Pairs", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "COD": { desc: "Call of Duty Mobile tournament — team deathmatch or battle royale mode in a knockout bracket.", format: "Team", type: "E-Games", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Troll Making": { desc: "Create the funniest and most relatable meme or troll on a given topic. Wit and originality are judged.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Rubix Cube": { desc: "Solve the classic 3×3 Rubik's Cube as fast as possible. Fastest average time across multiple solves wins.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Short Film": { desc: "Produce a short film (typically 3–7 minutes) on a given theme. Judged on direction, acting, and editing.", format: "Team", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Department Magazine": { desc: "Design and produce a creative department magazine. Content, layout, and presentation are all judged.", format: "Group", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Mannequin": { desc: "Strike and hold a creative pose like a mannequin when the music stops. The most creative and still pose wins.", format: "Individual / Group", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Trailer Making": { desc: "Edit a short, cinematic trailer for a fictional or real film using provided footage. Storytelling and pacing matter.", format: "Individual / Team", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Reel Making": { desc: "Create a short, engaging social media reel on a given theme. Creativity, editing, and presentation are judged.", format: "Individual / Team", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Business (Naptol)": { desc: "Pitch and sell a product in a mock TV shopping network format. Persuasion, energy, and product knowledge win.", format: "Individual / Team", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Channel Surfing": { desc: "Rapidly impersonate different TV channels, shows, or anchors as the 'remote' is pressed. Quick wit essential.", format: "Individual / Group", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Guess Who?": { desc: "A fun trivia and persona-guessing game. Participants guess mystery personalities from clues given in rounds.", format: "Individual / Team", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Treasure Hunt": { desc: "Follow cryptic clues around the campus to find the final treasure. Speed and teamwork determine the winner.", format: "Team", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Open Debate": { desc: "Argue for or against a surprise motion in a structured debate. Clarity, logic, and rebuttal skills are judged.", format: "Individual / Pairs", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "JAM": { desc: "Just A Minute — speak on a given topic for exactly 60 seconds without hesitation, repetition, or deviation.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Integration Bee": { desc: "A mathematics competition focused on integration problems. Speed and accuracy in solving calculus problems wins.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Spot Commentary": { desc: "Commentate on a live or replayed sporting moment on the spot. Voice, pace, and spontaneity are judged.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Short Story": { desc: "Write a compelling short story on a given prompt within the time limit. Plot, language, and originality matter.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Picture Perception": { desc: "Analyse a given image and construct a story or interpretation. Creativity and observation are key.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Theme-Based Photography": { desc: "Capture a photo on a given theme using any camera or smartphone. Composition, lighting, and concept are judged.", format: "Individual", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Movie Recreation": { desc: "Recreate an iconic movie scene with your own cast and props. Accuracy, humour, and performance are judged.", format: "Group", type: "Miscellaneous", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Story Writing (ENG)": { desc: "Write a short story in English on a given prompt. Judged on plot, character, language, and originality.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Story Writing (MAL)": { desc: "Write a short story in Malayalam on a given prompt. Language richness and narrative skill are judged.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Story Writing (HIN)": { desc: "Write a short story in Hindi on a given prompt. Vocabulary, plot, and style are all evaluated.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Versification (ENG)": { desc: "Compose a poem in English on a given theme within a time limit. Rhythm, imagery, and emotion are judged.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Versification (MAL)": { desc: "Compose a poem in Malayalam. Traditional metres or free verse — depth of expression is valued.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Versification (HIN)": { desc: "Compose a Hindi poem on a given theme. Judged on language beauty, rhyme, and emotional depth.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Jingle Writing (ENG)": { desc: "Write a catchy advertising jingle in English for a given product. Creativity and memorability are key.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Jingle Writing (MAL)": { desc: "Write a catchy Malayalam jingle for a given product or brand. Tune and lyrical creativity both count.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Book Review": { desc: "Write a critical review of a given book excerpt or full text. Analysis, clarity, and personal insight are judged.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Film Review": { desc: "Write an insightful review of a given film. Judged on critical analysis, structure, and language quality.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Recitation (ENG)": { desc: "Recite an English poem or prose passage from memory with expression, diction, and emotion.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Recitation (MAL)": { desc: "Recite a Malayalam poem or classical prose passage with proper pronunciation and artistic expression.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Recitation (HIN)": { desc: "Recite a Hindi poem or prose piece with proper diction, rhythm, and emotional delivery.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Short Story (ENG)": { desc: "An alternative short story writing event in English — theme and time limit announced on the day.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Short Story (MAL)": { desc: "Short story writing in Malayalam. Focus on narrative craft, language richness, and character depth.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Caption Writing (ENG)": { desc: "Write a witty, accurate, or creative caption for a given image in English. Brevity and impact matter most.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Caption Writing (MAL)": { desc: "Write a clever Malayalam caption for a given image. Punchy, relevant, and creative captions win.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Extempore (ENG)": { desc: "Speak on a surprise topic in English for 2–3 minutes with no preparation. Fluency and confidence are key.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Extempore (MAL)": { desc: "Speak on a surprise topic in Malayalam for a set time. Vocabulary, spontaneity, and delivery are judged.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" },
+  "Extempore (HIN)": { desc: "Speak on a surprise topic in Hindi without preparation. Judged on fluency, content, and stage confidence.", format: "Individual", type: "Literary", contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" }
+};
+
+const catNames = Object.keys(EVENT_CATEGORIES);
+let selectedEvents = new Set();
+let activeCategory = "All";
+let allRecords = [];
+
+// ─── Build category filters (register tab) ───
+function buildCategoryFilters() {
+  const c = document.getElementById('categoryFilters');
+  c.innerHTML = '';
+  const allChip = createCatChip("All");
+  allChip.classList.add('active');
+  c.appendChild(allChip);
+  catNames.forEach(cat => c.appendChild(createCatChip(cat)));
+}
+function createCatChip(name) {
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'category-chip px-3 py-1 rounded-full text-xs font-semibold tracking-wide';
+  btn.style.cssText = 'border:1px solid rgba(255,45,149,0.25); color:var(--text-light); background:transparent;';
+  btn.textContent = name;
+  btn.onclick = () => {
+    activeCategory = name;
+    document.querySelectorAll('#categoryFilters .category-chip').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderEventGrid();
+  };
+  return btn;
+}
+
+function renderEventGrid() {
+  const grid = document.getElementById('eventGrid');
+  grid.innerHTML = '';
+  const cats = activeCategory === 'All' ? catNames : [activeCategory];
+  cats.forEach(cat => {
+    const hdr = document.createElement('p');
+    hdr.className = 'text-xs font-bold tracking-widest mb-2 mt-3';
+    hdr.style.color = 'rgba(255,45,149,0.6)';
+    hdr.textContent = cat.toUpperCase();
+    grid.appendChild(hdr);
+    const wrap = document.createElement('div');
+    wrap.className = 'flex flex-wrap gap-2 mb-2';
+    EVENT_CATEGORIES[cat].forEach(ev => {
+      const tag = document.createElement('span');
+      tag.className = 'event-tag px-3 py-1 rounded-full text-xs font-medium';
+      tag.style.cssText = 'border:1px solid rgba(255,45,149,0.25); color:var(--text-light);';
+      if (selectedEvents.has(ev)) tag.classList.add('selected');
+      tag.textContent = ev;
+      tag.onclick = () => {
+        if (selectedEvents.has(ev)) { selectedEvents.delete(ev); tag.classList.remove('selected'); }
+        else { selectedEvents.add(ev); tag.classList.add('selected'); }
+        document.getElementById('selectedCount').textContent = selectedEvents.size + ' events selected';
+      };
+      wrap.appendChild(tag);
+    });
+    grid.appendChild(wrap);
+  });
+}
+
+// ─── Event popup (Events tab) ───
+function openEventPopup(eventName, category) {
+  const info = EVENT_INFO[eventName] || { desc: "No description available for this event yet.", format: "—", type: category, contact1Name: "Contact Name", contact1Phone: "+91 00000 00000", contact2Name: "Contact Name", contact2Phone: "+91 00000 00000" };
+  document.getElementById('popupCategory').textContent = category;
+  document.getElementById('popupTitle').textContent = eventName;
+  document.getElementById('popupDesc').textContent = info.desc;
+  document.getElementById('popupMeta').innerHTML = `
+    <div class="popup-meta-item"><strong>Format</strong>${info.format}</div>
+    <div class="popup-meta-item"><strong>Type</strong>${info.type}</div>
+  `;
+  const n1 = info.contact1Name || 'Contact Name';
+  const p1 = info.contact1Phone || '+91 00000 00000';
+  document.getElementById('popupContactName1').textContent = n1;
+  const phone1El = document.getElementById('popupContactPhone1');
+  phone1El.textContent = p1;
+  phone1El.href = 'tel:' + p1.replace(/\s+/g, '');
+
+  const n2 = info.contact2Name || '';
+  const p2 = info.contact2Phone || '';
+  const contact2Row = document.getElementById('popupContact2Row');
+  if (n2) {
+    contact2Row.style.display = 'flex';
+    document.getElementById('popupContactName2').textContent = n2;
+    const phone2El = document.getElementById('popupContactPhone2');
+    phone2El.textContent = p2;
+    phone2El.href = 'tel:' + p2.replace(/\s+/g, '');
+  } else {
+    contact2Row.style.display = 'none';
+  }
+
+  document.getElementById('eventPopupOverlay').classList.add('show');
+  document.getElementById('eventPopup').classList.add('show');
+}
+function closeEventPopup() {
+  document.getElementById('eventPopupOverlay').classList.remove('show');
+  document.getElementById('eventPopup').classList.remove('show');
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeEventPopup(); });
+
+function renderEntries() {
+  const container = document.getElementById('eventsDisplay');
+  if (!container) return;
+  if (!allRecords.length) {
+    buildEventsDisplay();
+    return;
+  }
+  container.innerHTML = `
+    <div class="neon-border rounded-xl p-5 mb-4" style="background:rgba(17,22,64,0.6);">
+      <h3 style="font-family:'Orbitron',sans-serif; color:var(--neon-pink); font-size:1rem; margin-bottom:12px;">📋 Registrations (${allRecords.length})</h3>
+      <div class="space-y-3">
+        ${allRecords.map(r => `<div class="p-3 rounded-lg" style="background:rgba(255,45,149,0.06); border:1px solid rgba(255,45,149,0.12);">
+            <div class="text-sm font-semibold" style="color:var(--text-light);">${r.student_name || 'Unnamed'} — ${r.department || ''}</div>
+            <div class="text-xs" style="color:rgba(224,230,255,0.7);">${(r.events || '').slice(0, 120)}${(r.events||'').length > 120 ? '…' : ''}</div>
+          </div>`).join('')}
+      </div>
+    </div>`;
+}
+
+// ─── Build full events display (events tab) — now with clickable tags ───
+function buildEventsDisplay() {
+  const container = document.getElementById('eventsDisplay');
+  container.innerHTML = '';
+
+ /* const hint = document.createElement('p');
+  hint.style.cssText = 'font-size:12px; color:rgba(224,230,255,0.4); text-align:center; margin-bottom:16px; letter-spacing:1px;';
+  hint.textContent = '✦ Tap any event to see its description';
+  container.appendChild(hint);*/
+
+  catNames.forEach((cat, i) => {
+    const card = document.createElement('div');
+    card.className = 'neon-border rounded-xl p-5 mb-4 animate-in';
+    card.style.cssText = `background:rgba(17,22,64,0.6); animation-delay:${i*0.05}s;`;
+    const catIcons = {"Main Events":"🌟","Technical":"💻","Sports":"⚽","Athletics":"🏃","Musical":"🎵","Dance":"💃","Theatrical":"🎭","Art":"🎨","E-Games":"🎮","Miscellaneous":"🎲","Literary":"📚"};
+
+    const header = document.createElement('h3');
+    header.style.cssText = "font-family:'Orbitron',sans-serif; color:var(--neon-pink); font-size:1rem; margin-bottom:12px;";
+    header.textContent = (catIcons[cat]||'📌') + ' ' + cat;
+    card.appendChild(header);
+
+    const tagWrap = document.createElement('div');
+    tagWrap.className = 'flex flex-wrap gap-2';
+
+    EVENT_CATEGORIES[cat].forEach(ev => {
+      const tag = document.createElement('span');
+      tag.className = 'event-tag-info px-3 py-1 rounded-full text-xs font-medium';
+      tag.textContent = ev;
+      tag.title = 'Click for details';
+      tag.onclick = () => openEventPopup(ev, cat);
+      tagWrap.appendChild(tag);
+    });
+
+    card.appendChild(tagWrap);
+    container.appendChild(card);
+  });
+}
+
+// ─── Tab switching ───
+function switchTab(tab) {
+  document.getElementById('registerSection').classList.toggle('hidden', tab !== 'register');
+  document.getElementById('eventsSection').classList.toggle('hidden', tab !== 'events');
+  const tabs = {register:'tabRegister', events:'tabEvents'};
+  Object.entries(tabs).forEach(([k, id]) => {
+    const btn = document.getElementById(id);
+    if (k === tab) {
+      btn.style.borderColor = 'var(--neon-pink)';
+      btn.style.color = 'var(--neon-pink)';
+      btn.style.background = 'rgba(255,45,149,0.15)';
+    } else {
+      btn.style.borderColor = 'rgba(255,45,149,0.3)';
+      btn.style.color = 'rgba(255,45,149,0.5)';
+      btn.style.background = 'transparent';
+    }
+  });
+  if (tab === 'events') buildEventsDisplay();
+}
+
+// ─── Toast ───
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  const m = document.getElementById('toastMsg');
+  m.textContent = msg;
+  m.style.color = isError ? '#ff6b6b' : 'var(--neon-pink)';
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ─── Form submit ───
+async function handleSubmit(e) {
+  e.preventDefault();
+  const err = document.getElementById('formError');
+  err.classList.add('hidden');
+
+  const name = document.getElementById('sName').value.trim();
+  const year = document.getElementById('sYear').value;
+  const sem = document.getElementById('sSemester').value;
+  const dept = document.getElementById('sDept').value.trim();
+  const mobile = document.getElementById('sMobile').value.trim();
+  const whatsapp = document.getElementById('sWhatsapp').value.trim();
+  const email = document.getElementById('sEmail').value.trim();
+
+  if (!name || !year || !sem || !dept || !mobile || !whatsapp || !email) {
+    err.textContent = 'Please fill all required fields.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (selectedEvents.size === 0) {
+    err.textContent = 'Please select at least one event.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (!/^\d{10}$/.test(mobile) || !/^\d{10}$/.test(whatsapp)) {
+    err.textContent = 'Mobile numbers must be 10 digits.';
+    err.classList.remove('hidden');
+    return;
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    err.textContent = 'Please enter a valid email.';
+    err.classList.remove('hidden');
+    return;
+  }
+
+  if (allRecords.length >= 999) {
+    showToast('Maximum registration limit reached!', true);
+    return;
+  }
+
+  const btn = document.getElementById('submitBtn');
+  btn.disabled = true;
+  document.getElementById('submitText').classList.add('hidden');
+  document.getElementById('submitSpinner').classList.remove('hidden');
+
+  const result = await window.dataSdk.create({
+    student_name: name,
+    year: year,
+    semester: sem,
+    department: dept,
+    events: Array.from(selectedEvents).join(', '),
+    mobile: mobile,
+    whatsapp: whatsapp,
+    email: email,
+    registered_at: new Date().toISOString()
+  });
+
+  btn.disabled = false;
+  document.getElementById('submitText').classList.remove('hidden');
+  document.getElementById('submitSpinner').classList.add('hidden');
+
+  if (result.isOk) {
+    showToast('🎉 Registration successful!', false);
+    document.getElementById('regForm').reset();
+    selectedEvents.clear();
+    renderEventGrid();
+    document.getElementById('selectedCount').textContent = '0 events selected';
+  } else {
+    showToast('Registration failed. Please try again.', true);
+  }
+}
+
+// ─── Element SDK ───
+const defaultConfig = {
+  fest_title: 'DISHA',
+  fest_subtitle: 'Freshers Fest 2026',
+  register_button_text: 'REGISTER NOW',
+  background_color: '#0a0e27',
+  surface_color: '#111640',
+  text_color: '#e0e6ff',
+  primary_action_color: '#ff2d95',
+  secondary_action_color: '#4a5fff',
+  font_family: 'Orbitron',
+  font_size: 16
+};
+
+function applyConfig(config) {
+  const bg = config.background_color || defaultConfig.background_color;
+  const surface = config.surface_color || defaultConfig.surface_color;
+  const txt = config.text_color || defaultConfig.text_color;
+  const primary = config.primary_action_color || defaultConfig.primary_action_color;
+  const secondary = config.secondary_action_color || defaultConfig.secondary_action_color;
+  const font = config.font_family || defaultConfig.font_family;
+  const baseSize = config.font_size || defaultConfig.font_size;
+
+  document.documentElement.style.setProperty('--bg-dark', bg);
+  document.documentElement.style.setProperty('--bg-card', surface);
+  document.documentElement.style.setProperty('--text-light', txt);
+  document.documentElement.style.setProperty('--neon-pink', primary);
+  document.documentElement.style.setProperty('--accent-blue', secondary);
+
+  document.body.style.background = bg;
+
+  const title = document.getElementById('festTitle');
+  title.textContent = config.fest_title || defaultConfig.fest_title;
+  title.style.fontFamily = `${font}, sans-serif`;
+  title.style.fontSize = `${baseSize * 2.8 / 16}rem`;
+
+  const sub = document.getElementById('festSubtitle');
+  sub.textContent = config.fest_subtitle || defaultConfig.fest_subtitle;
+  sub.style.fontSize = `${baseSize * 1.15 / 16}rem`;
+
+  const submitText = document.getElementById('submitText');
+  submitText.textContent = config.register_button_text || defaultConfig.register_button_text;
+
+  document.querySelectorAll('.field-input').forEach(el => {
+    el.style.color = txt;
+    el.style.borderColor = `${primary}40`;
+    el.style.background = `${surface}cc`;
+  });
+
+  document.querySelectorAll('label').forEach(el => {
+    el.style.color = primary;
+  });
+}
+
+if (window.elementSdk && typeof window.elementSdk.init === 'function') {
+  window.elementSdk.init({
+    defaultConfig,
+    onConfigChange: async (config) => { applyConfig(config); },
+    mapToCapabilities: (config) => ({
+      recolorables: [
+        { get: () => config.background_color || defaultConfig.background_color, set: (v) => { config.background_color = v; window.elementSdk.setConfig({ background_color: v }); } },
+        { get: () => config.surface_color || defaultConfig.surface_color, set: (v) => { config.surface_color = v; window.elementSdk.setConfig({ surface_color: v }); } },
+        { get: () => config.text_color || defaultConfig.text_color, set: (v) => { config.text_color = v; window.elementSdk.setConfig({ text_color: v }); } },
+        { get: () => config.primary_action_color || defaultConfig.primary_action_color, set: (v) => { config.primary_action_color = v; window.elementSdk.setConfig({ primary_action_color: v }); } },
+        { get: () => config.secondary_action_color || defaultConfig.secondary_action_color, set: (v) => { config.secondary_action_color = v; window.elementSdk.setConfig({ secondary_action_color: v }); } }
+      ],
+      borderables: [],
+      fontEditable: {
+        get: () => config.font_family || defaultConfig.font_family,
+        set: (v) => { config.font_family = v; window.elementSdk.setConfig({ font_family: v }); }
+      },
+      fontSizeable: {
+        get: () => config.font_size || defaultConfig.font_size,
+        set: (v) => { config.font_size = v; window.elementSdk.setConfig({ font_size: v }); }
+      }
+    }),
+    mapToEditPanelValues: (config) => new Map([
+      ["fest_title", config.fest_title || defaultConfig.fest_title],
+      ["fest_subtitle", config.fest_subtitle || defaultConfig.fest_subtitle],
+      ["register_button_text", config.register_button_text || defaultConfig.register_button_text]
+    ])
+  });
+} else {
+  console.warn('elementSdk not available; skipping config panel integration.');
+}
+
+// ─── Data SDK ───
+const dataHandler = {
+  onDataChanged(data) {
+    allRecords = data;
+    renderEntries();
+  }
+};
+
+(async () => {
+  if (!window.dataSdk || typeof window.dataSdk.init !== 'function') {
+    console.warn('dataSdk not available; using local-only mode.');
+    return;
+  }
+  const initResult = await window.dataSdk.init(dataHandler);
+  if (!initResult.isOk) {
+    showToast('Could not connect to data storage.', true);
+  }
+})();
+
+// ─── Init UI ───
+buildCategoryFilters();
+renderEventGrid();
+buildEventsDisplay();
+lucide.createIcons();
+  </script>
+ </body>
+</html>
